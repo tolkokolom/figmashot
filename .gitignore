@@ -1,0 +1,12 @@
+# macOS
+.DS_Store
+
+# Editor / OS noise
+*.swp
+*~
+.idea/
+.vscode/
+
+# Never commit real capture sessions — they reference a specific Figma file
+last-bookmarklet.txt
+*.captureid

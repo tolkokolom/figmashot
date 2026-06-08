@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Figmashot",
+  "version": "0.1.0",
+  "description": "Activate Figma's html-to-design element picker on any page using a captureId from Claude.",
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Figmashot"
+  },
+  "permissions": ["activeTab", "scripting", "storage"]
+}
