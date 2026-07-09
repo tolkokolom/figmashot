@@ -71,6 +71,21 @@
         background: #3a3a3a;
         cursor: not-allowed;
       }
+      button.ghost {
+        background: #2a2a2a;
+        color: #ddd;
+        border: 1px solid #3a3a3a;
+        margin-top: 8px;
+      }
+      button.ghost:hover {
+        background: #333;
+      }
+      .hint {
+        margin-top: 6px;
+        font-size: 10px;
+        opacity: 0.55;
+        line-height: 1.4;
+      }
       .status {
         margin-top: 10px;
         font-size: 11px;
@@ -102,6 +117,12 @@
     </div>
 
     <button id="activate">Activate picker</button>
+
+    <button id="freeze" class="ghost">Freeze page in 5 s</button>
+    <div class="hint">
+      Freeze first if the element disappears on click / hover. Reload the page
+      to unfreeze.
+    </div>
 
     <div id="status" class="status"></div>
 
