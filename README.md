@@ -77,6 +77,33 @@ The popup remembers your last `captureId` for convenience, but **each ID is sing
 
 ---
 
+## Freezing dismissible UI (dialogs, dropdowns, tooltips)
+
+Modals, dropdowns, and JS tooltips normally vanish the moment you open the
+popup or click in picker mode — their outside-click / Escape / blur handlers
+fire first. The **Freeze page in 5 s** button defeats them:
+
+1. Click **Freeze page in 5 s** in the popup (no captureId needed yet).
+2. The popup closes and a countdown badge appears on the page. Reproduce the
+   state you want — open the dropdown, hover the menu — and hold it.
+3. On zero the page freezes: the DOM is swapped for an inert deep clone with
+   no event listeners, pending timers are killed, and CSS animations pause.
+   Nothing can dismiss anything anymore.
+4. Open the popup again, paste a `captureId`, **Activate picker**, and click
+   the element. Done.
+5. Reload the page to unfreeze — the frozen page is intentionally dead.
+
+**What freezing can't preserve:**
+
+- Shadow-DOM content (web components render empty — `cloneNode` can't see
+  shadow roots).
+- `<video>` frames and cross-origin iframe state (iframes reload).
+- Pure CSS `:hover` styling — it un-applies when the mouse leaves; only
+  JS-driven tooltips survive.
+- Canvas pixels drawn from cross-origin images (tainted canvases stay blank).
+
+---
+
 ## CSP bypass
 
 Some sites send a strict `Content-Security-Policy: script-src` header that blocks loading external scripts. Tick **CSP bypass** in the popup to load Figma's capture script via `fetch` + indirect `eval` instead of a `<script src>` tag — the page never sees an external script load.
@@ -127,8 +154,9 @@ javascript:(function(){var id='CAPTURE_ID';location.hash='figmacapture='+id+'&fi
 | Path | What it is |
 |------|------------|
 | `extension/manifest.json` | MV3 manifest — `activeTab` + `scripting` + `storage` permissions |
-| `extension/popup.html` | The popup UI (captureId input, CSP-bypass checkbox, Activate button) |
-| `extension/popup.js` | Reads the captureId and injects the picker into the page's MAIN world |
+| `extension/popup.html` | The popup UI (captureId input, CSP-bypass checkbox, Activate + Freeze buttons) |
+| `extension/popup.js` | Reads the captureId and injects the picker / freeze into the page's MAIN world |
+| `test/fixture.html` | Local test page with dismissible UI for exercising the freeze feature |
 | `skill/figmashot/SKILL.md` | Optional `/figmashot` Claude Code command for minting captureIds |
 
 ---

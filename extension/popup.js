@@ -88,6 +88,9 @@ freezeButton.addEventListener("click", async () => {
 
 // This function is serialized and run in the page's MAIN world via chrome.scripting.
 function activatePicker(captureId, useCspBypass) {
+  // Drop the freeze badge so it can't end up inside a capture.
+  document.getElementById("__figmashot_freeze_badge__")?.remove();
+
   const endpoint =
     "https://mcp.figma.com/mcp/capture/" + captureId + "/submit";
   location.hash =
