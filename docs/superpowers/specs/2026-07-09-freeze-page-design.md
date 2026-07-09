@@ -71,6 +71,17 @@ registered before freeze — Radix/Headless UI pattern) and debugger-pause
 - Canvas copy fails for tainted (cross-origin-drawn) canvases — skipped
   silently.
 
+## Addendum: Unfreeze button (2026-07-09)
+
+Approved follow-up. `freeze()` stashes `{ oldRoot, blocker }` on
+`window.__figmashot_unfreeze__`; a popup **Unfreeze** button injects
+`unfreezePage()`, which removes the click-blocker, swaps the original tree
+back in (element listeners survive detachment, so the page comes back alive),
+restores window + element scroll from the `data-figmashot-scroll` markers the
+original tree still carries, cleans marker attributes, and clears the stash.
+Best-effort by design: timers killed at freeze stay dead until a real reload.
+Returns "unfrozen" / "not-frozen" so the popup can report status.
+
 ## Verification
 
 Manual/browser-driven: on a page with a Radix-style dropdown (outside-click

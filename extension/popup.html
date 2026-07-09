@@ -80,6 +80,13 @@
       button.ghost:hover {
         background: #333;
       }
+      .btnrow {
+        display: flex;
+        gap: 6px;
+      }
+      .btnrow button {
+        flex: 1;
+      }
       .hint {
         margin-top: 6px;
         font-size: 10px;
@@ -118,10 +125,14 @@
 
     <button id="activate">Activate picker</button>
 
-    <button id="freeze" class="ghost">Freeze page in 5 s</button>
+    <div class="btnrow">
+      <button id="freeze" class="ghost">Freeze in 5 s</button>
+      <button id="unfreeze" class="ghost">Unfreeze</button>
+    </div>
     <div class="hint">
-      Freeze first if the element disappears on click / hover. Reload the page
-      to unfreeze.
+      Freeze first if the element disappears on click / hover. Unfreeze
+      restores the live page (killed timers stay dead) — reload for a fully
+      clean state.
     </div>
 
     <div id="status" class="status"></div>

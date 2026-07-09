@@ -2,6 +2,7 @@ const captureInput = document.getElementById("captureId");
 const cspBypass = document.getElementById("cspBypass");
 const button = document.getElementById("activate");
 const freezeButton = document.getElementById("freeze");
+const unfreezeButton = document.getElementById("unfreeze");
 const status = document.getElementById("status");
 
 // Restore last-used captureId for convenience.
@@ -81,6 +82,32 @@ freezeButton.addEventListener("click", async () => {
     // Close immediately — the countdown is running; the user needs to go
     // reproduce the dropdown/hover state on the page.
     window.close();
+  } catch (e) {
+    setStatus("Failed: " + (e?.message || String(e)), "err");
+  }
+});
+
+unfreezeButton.addEventListener("click", async () => {
+  const [tab] = await chrome.tabs.query({
+    active: true,
+    currentWindow: true,
+  });
+  if (!tab?.id) {
+    setStatus("No active tab.", "err");
+    return;
+  }
+
+  try {
+    const results = await chrome.scripting.executeScript({
+      target: { tabId: tab.id },
+      world: "MAIN",
+      func: unfreezePage,
+    });
+    if (results?.[0]?.result === "unfrozen") {
+      setStatus("Unfrozen — page is live again.", "ok");
+    } else {
+      setStatus("Page isn't frozen.");
+    }
   } catch (e) {
     setStatus("Failed: " + (e?.message || String(e)), "err");
   }
@@ -254,17 +281,54 @@ function freezePage(delaySeconds) {
     // 6e. Links still navigate on plain click (no JS needed) — block that so
     //     a misclick can't destroy the frozen state. Skip the picker's own
     //     toolbar; propagation is untouched so the picker still works.
-    document.addEventListener(
-      "click",
-      (e) => {
-        if (!e.target.closest?.("#__figma_capture_toolbar_host__")) {
-          e.preventDefault();
-        }
-      },
-      true
-    );
+    const blocker = (e) => {
+      if (!e.target.closest?.("#__figma_capture_toolbar_host__")) {
+        e.preventDefault();
+      }
+    };
+    document.addEventListener("click", blocker, true);
 
-    badge.textContent = "❄ Frozen — reload to unfreeze";
+    // 6f. Stash what unfreezePage needs to swap the live page back in. The
+    //     old tree keeps its element listeners and its data-figmashot-scroll
+    //     markers (only the clone's were cleaned up).
+    window.__figmashot_unfreeze__ = { oldRoot, blocker };
+
+    badge.textContent = "❄ Frozen — unfreeze from the popup, or reload";
     newRoot.appendChild(badge);
   }
+}
+
+// This function is serialized and run in the page's MAIN world via
+// chrome.scripting. It must stay fully self-contained. Best-effort reverse of
+// freezePage: element listeners survive detachment, so swapping the original
+// tree back restores the live page — except timers killed at freeze time,
+// which stay dead until a real reload.
+function unfreezePage() {
+  const state = window.__figmashot_unfreeze__;
+  if (!state) return "not-frozen";
+
+  document.removeEventListener("click", state.blocker, true);
+
+  const x = scrollX;
+  const y = scrollY;
+  document.documentElement.replaceWith(state.oldRoot);
+  scrollTo(x, y);
+
+  // Element scroll state doesn't survive detach/reattach — restore it from
+  // the markers freezePage left on the original tree, and clean them up.
+  for (const el of state.oldRoot.querySelectorAll("[data-figmashot-scroll]")) {
+    const [top, left] = el
+      .getAttribute("data-figmashot-scroll")
+      .split(",")
+      .map(Number);
+    el.scrollTop = top;
+    el.scrollLeft = left;
+    el.removeAttribute("data-figmashot-scroll");
+  }
+  for (const el of state.oldRoot.querySelectorAll("[data-figmashot-popover]")) {
+    el.removeAttribute("data-figmashot-popover");
+  }
+
+  delete window.__figmashot_unfreeze__;
+  return "unfrozen";
 }

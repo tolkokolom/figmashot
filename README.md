@@ -91,7 +91,11 @@ fire first. The **Freeze page in 5 s** button defeats them:
    Nothing can dismiss anything anymore.
 4. Open the popup again, paste a `captureId`, **Activate picker**, and click
    the element. Done.
-5. Reload the page to unfreeze — the frozen page is intentionally dead.
+5. Click **Unfreeze** in the popup to bring the live page back — the original
+   DOM (with all its event listeners and framework state) is swapped back in,
+   scroll positions included. One caveat: timers killed at freeze time stay
+   dead (interval-driven polling/carousels stop ticking), so reload instead
+   when you want a fully clean state.
 
 **What freezing can't preserve:**
 
