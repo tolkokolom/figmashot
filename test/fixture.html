@@ -1,0 +1,89 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Figmashot freeze fixture</title>
+    <style>
+      body { font-family: system-ui, sans-serif; padding: 40px; }
+      button { margin-right: 12px; }
+      [hidden] { display: none !important; }
+      #menu {
+        position: absolute; background: #fff; border: 1px solid #888;
+        padding: 8px 12px; width: 160px; box-shadow: 0 4px 12px rgba(0,0,0,.25);
+      }
+      #tooltip {
+        position: absolute; background: #222; color: #fff;
+        padding: 4px 8px; border-radius: 4px; font-size: 12px;
+      }
+      #toast {
+        position: fixed; bottom: 16px; right: 16px; background: #333;
+        color: #fff; padding: 10px 14px; border-radius: 6px;
+      }
+      #scroller {
+        height: 120px; overflow: auto; border: 1px solid #ccc; margin-top: 40px;
+      }
+    </style>
+  </head>
+  <body>
+    <button id="menuBtn">Open menu</button>
+    <button id="tipBtn">Hover me</button>
+    <button id="toastBtn">Show toast (auto-hides in 3s)</button>
+
+    <div id="menu" hidden><b>Dropdown</b><br />Item one<br />Item two</div>
+    <div id="tooltip" hidden>JS tooltip</div>
+    <div id="toast" hidden>Saved!</div>
+
+    <p><canvas id="cnv" width="120" height="60"></canvas></p>
+    <p><input id="txt" placeholder="type here" /></p>
+
+    <div id="scroller"><div style="height: 600px">tall content — scroll me</div></div>
+
+    <script>
+      const menu = document.getElementById("menu");
+      const menuBtn = document.getElementById("menuBtn");
+      menuBtn.onclick = (e) => {
+        menu.hidden = false;
+        menu.style.left = e.clientX + "px";
+        menu.style.top = e.clientY + 8 + "px";
+      };
+      // Radix-style dismissal: document CAPTURE-phase pointerdown,
+      // Escape on document, blur on window.
+      document.addEventListener(
+        "pointerdown",
+        (e) => {
+          if (!menu.hidden && !menu.contains(e.target) && e.target !== menuBtn)
+            menu.hidden = true;
+        },
+        true
+      );
+      document.addEventListener(
+        "keydown",
+        (e) => { if (e.key === "Escape") menu.hidden = true; },
+        true
+      );
+      window.addEventListener("blur", () => { menu.hidden = true; });
+
+      const tip = document.getElementById("tooltip");
+      const tipBtn = document.getElementById("tipBtn");
+      tipBtn.addEventListener("mouseenter", () => {
+        const r = tipBtn.getBoundingClientRect();
+        tip.hidden = false;
+        tip.style.left = r.left + "px";
+        tip.style.top = r.bottom + 6 + "px";
+      });
+      tipBtn.addEventListener("mouseleave", () => { tip.hidden = true; });
+
+      const toast = document.getElementById("toast");
+      document.getElementById("toastBtn").onclick = () => {
+        toast.hidden = false;
+        setTimeout(() => (toast.hidden = true), 3000);
+      };
+
+      const ctx = document.getElementById("cnv").getContext("2d");
+      ctx.fillStyle = "tomato";
+      ctx.fillRect(0, 0, 120, 60);
+      ctx.fillStyle = "#fff";
+      ctx.fillText("canvas art", 30, 34);
+    </script>
+  </body>
+</html>
